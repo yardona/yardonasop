@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Yardona SOPs"/>
+<meta name="theme-color" content="#1D9E75"/>
+<meta name="color-scheme" content="light only"/>
+<title>Yardona SOP Platform</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+:root { color-scheme: only light !important; }
+html, body { color-scheme: only light !important; background: #ffffff !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FFFFFF; }
+
+.app { display: flex; flex-direction: column; height: 100vh; max-width: 480px; margin: 0 auto; background: #FFFFFF; position: relative; overflow: hidden; color-scheme: only light !important; }
+
+/* UNIVERSAL INPUT STYLE — locked light mode */
+.app input[type="text"], .app input[type="email"], .app input[type="tel"], .app input[type="date"], .app input[type="number"], .app input:not([type]), .app textarea, .app select {
+  display: block; width: 100%; padding: 11px 14px;
+  border: 1px solid #E2E5EA; border-radius: 12px;
+  font-size: 14px; font-family: inherit; outline: none;
+  background: #F5F5F5; background-color: #F5F5F5;
+  color: #0D1B2A; -webkit-text-fill-color: #0D1B2A;
+  color-scheme: light only; appearance: none; -webkit-appearance: none;
+}
+.app input::placeholder, .app textarea::placeholder { color: #9AA3AE; -webkit-text-fill-color: #9AA3AE; opacity: 1; }
+.app input:focus, .app textarea:focus, .app select:focus { border-color: #1D9E75; background: #FFFFFF; background-color: #FFFFFF; }
+.app input:-webkit-autofill, .app textarea:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #F5F5F5 inset; -webkit-text-fill-color: #0D1B2A; }
+.app textarea { resize: none; line-height: 1.5; }
+.app select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235A6472' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 10px; padding-right: 36px; }
+#mainSearch { border-radius: 22px !important; padding: 10px 16px !important; }
+
+/* TOPBAR */
+.topbar { background: #FFFFFF; border-bottom: 1px solid #E2E5EA; padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px; display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0; }
+.menu-btn { width: 38px; height: 38px; border-radius: 10px; background: #F5F5F5; border: 1px solid #E2E5EA; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.menu-btn svg { width: 16px; height: 16px; stroke: #5A6472; stroke-width: 2; fill: none; }
+.search-wrap { flex: 1; position: relative; }
+.search-bar-outer { display: flex; align-items: center; background: #F5F5F5; border: 1px solid #E2E5EA; border-radius: 22px; padding: 0 4px 0 0; }
+.search-bar-outer:focus-within { border-color: #1D9E75; background: #FFFFFF; }
+.search-bar-outer #mainSearch { flex: 1; border: none !important; background: transparent !important; padding: 10px 4px 10px 16px !important; border-radius: 22px 0 0 22px !important; }
+.search-clear { width: 24px; height: 24px; border-radius: 50%; background: #9AA3AE; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
+.search-clear svg { width: 10px; height: 10px; stroke: #fff; stroke-width: 2.5; fill: none; }
+.search-go { width: 34px; height: 34px; border-radius: 50%; background: #1D9E75; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 4px; padding: 0; }
+.search-go svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.5; fill: none; }
+.search-drop { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; box-shadow: 0 6px 20px rgba(13,27,42,0.08); z-index: 30; max-height: 340px; overflow-y: auto; display: none; }
+.search-drop.open { display: block; }
+.sd-item { padding: 11px 14px; border-bottom: 1px solid #F5F5F5; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.sd-item:last-child { border-bottom: none; }
+.sd-item:active { background: #E8F5F0; }
+.sd-icon { width: 32px; height: 32px; border-radius: 8px; background: #E8F5F0; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.sd-text { flex: 1; min-width: 0; }
+.sd-title { font-size: 13px; font-weight: 500; color: #0D1B2A; line-height: 1.3; }
+.sd-sub { font-size: 11px; color: #5A6472; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-empty { padding: 16px 14px; font-size: 13px; color: #9AA3AE; text-align: center; }
+.rpill { padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #E8F5F0; color: #0A6B4E; flex-shrink: 0; white-space: nowrap; }
+
+/* DRAWER */
+.overlay { position: absolute; inset: 0; background: rgba(90,100,114,0.35); z-index: 40; display: none; opacity: 0; transition: opacity 0.2s; }
+.drawer { position: absolute; left: 0; top: 0; bottom: 0; width: 285px; background: #FFFFFF; z-index: 50; transform: translateX(-100%); transition: transform 0.25s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; border-right: 1px solid #E2E5EA; }
+.dh { padding: 22px 20px 16px; background: #1D9E75; }
+.dlogo { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+.dlogo span { opacity: 0.75; }
+.dsub { font-size: 12px; color: rgba(255,255,255,0.85); }
+.duser { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #E2E5EA; background: #FFFFFF; }
+.dav { width: 38px; height: 38px; border-radius: 50%; background: #E8F5F0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #0A6B4E; flex-shrink: 0; }
+.dnav { flex: 1; padding: 8px 0; overflow-y: auto; background: #FFFFFF; }
+.dsl { padding: 14px 20px 6px; font-size: 10px; font-weight: 600; color: #9AA3AE; text-transform: uppercase; letter-spacing: 0.08em; }
+.di { display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; color: #5A6472; cursor: pointer; border-left: 3px solid transparent; background: #FFFFFF; }
+.di:active { background: #F5F5F5; color: #0D1B2A; }
+.di.active { color: #1D9E75; border-left-color: #1D9E75; background: #E8F5F0; font-weight: 500; }
+.di svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; flex-shrink: 0; }
+.dfooter { padding: 16px 20px; border-top: 1px solid #E2E5EA; font-size: 11px; color: #9AA3AE; background: #FFFFFF; }
+
+.content { flex: 1; overflow-y: auto; background: #FFFFFF; -webkit-overflow-scrolling: touch; }
+.screen { display: none; background: #FFFFFF; }
+.screen.active { display: block; }
+
+/* AI HOME */
+.ai-home { padding: 32px 20px 20px; display: flex; flex-direction: column; gap: 24px; background: #FFFFFF; }
+.ai-greeting { display: flex; align-items: center; gap: 10px; }
+.ai-star { color: #1D9E75; font-size: 22px; }
+.ai-hello { font-size: 20px; font-weight: 500; color: #0D1B2A; }
+.prompt-box { background: #F5F5F5; border: 1px solid #E2E5EA; border-radius: 16px; padding: 16px; }
+.prompt-box textarea { width: 100%; border: none; background: transparent !important; background-color: transparent !important; font-size: 15px; color: #0D1B2A; -webkit-text-fill-color: #0D1B2A; font-family: inherit; outline: none; resize: none; line-height: 1.5; min-height: 56px; padding: 0; }
+.prompt-box textarea::placeholder { color: #9AA3AE; -webkit-text-fill-color: #9AA3AE; opacity: 1; }
+.prompt-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.prompt-hint { font-size: 12px; color: #9AA3AE; }
+.send-btn { width: 34px; height: 34px; border-radius: 50%; background: #1D9E75; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.send-btn:disabled { background: #D1D5DB; cursor: default; }
+.send-btn svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; }
+
+.sugg-label { font-size: 11px; font-weight: 600; color: #9AA3AE; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+.sugg-list { display: flex; flex-direction: column; gap: 8px; }
+.sugg-chip { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #0D1B2A; -webkit-text-fill-color: #0D1B2A; cursor: pointer; text-align: left; font-family: inherit; display: flex; align-items: center; gap: 10px; width: 100%; }
+.sugg-chip:active { border-color: #1D9E75; background: #E8F5F0; }
+.sugg-chip-ico { font-size: 16px; width: 22px; text-align: center; }
+
+/* COMMON */
+.sr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.st { font-size: 18px; font-weight: 600; color: #0D1B2A; }
+.ptitle { font-size: 22px; font-weight: 600; color: #0D1B2A; margin-bottom: 4px; }
+.psub { font-size: 13px; color: #5A6472; margin-bottom: 18px; }
+.content-pad { padding: 16px; background: #FFFFFF; }
+.fchips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.fc { padding: 6px 13px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid #E2E5EA; background: #FFFFFF; color: #5A6472; -webkit-text-fill-color: #5A6472; font-family: inherit; white-space: nowrap; }
+.fc.active { background: #1D9E75; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; border-color: #1D9E75; }
+
+.tile { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; cursor: pointer; }
+.tile:active { border-color: #1D9E75; background: #E8F5F0; }
+.tile-info { flex: 1; min-width: 0; }
+.tile-title { font-size: 14px; font-weight: 500; color: #0D1B2A; margin-bottom: 3px; }
+.tile-sub { font-size: 12px; color: #5A6472; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chev svg { width: 14px; height: 14px; stroke: #9AA3AE; stroke-width: 2; fill: none; margin-left: 8px; flex-shrink: 0; }
+
+.tag { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
+.tag-ops { background: #FEF3E2; color: #92600A; border: 1px solid #F5D9A8; }
+.tag-admin { background: #E8F5F0; color: #0A6B4E; border: 1px solid #B8DDD3; }
+.tag-owner { background: #EEEDFE; color: #3C3489; border: 1px solid #C5C2F5; }
+.tag-equip { background: #FAEEDA; color: #BA7517; border: 1px solid #F5D9A8; }
+.tag-veh { background: #E6F1FB; color: #185FA5; border: 1px solid #B5D4F4; }
+.tag-fac { background: #E8F5F0; color: #0A6B4E; border: 1px solid #B8DDD3; }
+
+.btn-p { padding: 9px 18px; background: #1D9E75; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; border: none; border-radius: 22px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.btn-p:active { background: #0A6B4E; }
+.btn-o { padding: 8px 14px; border: 1px solid #E2E5EA; background: #FFFFFF; color: #0D1B2A; -webkit-text-fill-color: #0D1B2A; font-size: 13px; cursor: pointer; font-family: inherit; border-radius: 22px; }
+.btn-o:active { border-color: #1D9E75; color: #1D9E75; -webkit-text-fill-color: #1D9E75; background: #E8F5F0; }
+
+.fl { font-size: 12px; color: #5A6472; margin-bottom: 5px; display: block; margin-top: 14px; font-weight: 500; }
+.fl:first-of-type { margin-top: 0; }
+.fr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* SOP DETAIL */
+.sop-d { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.sop-dt { font-size: 15px; font-weight: 600; color: #0D1B2A; margin-bottom: 12px; }
+.stl { list-style: none; }
+.sti { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #E2E5EA; font-size: 13px; color: #5A6472; line-height: 1.5; }
+.sti:last-child { border-bottom: none; }
+.stn { min-width: 22px; height: 22px; border-radius: 6px; background: #E8F5F0; color: #0A6B4E; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.vid-btn { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: #FFFFFF; border-radius: 10px; font-size: 13px; color: #0D1B2A; margin-top: 8px; text-decoration: none; border: 1px solid #E2E5EA; }
+.vid-btn:active { background: #F5F5F5; border-color: #1D9E75; }
+.pc { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pc svg { flex-shrink: 0; }
+.vid-info { flex: 1; min-width: 0; }
+.vid-title { font-size: 13px; font-weight: 500; color: #0D1B2A; margin-bottom: 1px; line-height: 1.3; }
+.vid-source { font-size: 11px; color: #9AA3AE; }
+.vid-chev { width: 14px; height: 14px; stroke: #9AA3AE; stroke-width: 2; fill: none; flex-shrink: 0; }
+.videos-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #E2E5EA; }
+.videos-label { font-size: 11px; font-weight: 600; color: #5A6472; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.sugg-from-btn { margin-top: 10px; width: 100%; padding: 10px; border: 1px solid #1D9E75; border-radius: 10px; background: #E8F5F0; color: #0A6B4E; -webkit-text-fill-color: #0A6B4E; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.ai-bubble { background: #E8F5F0; border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #B8DDD3; }
+.ai-bhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ai-bav { width: 24px; height: 24px; border-radius: 50%; background: #1D9E75; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 600; }
+.ai-bnm { font-size: 12px; font-weight: 600; color: #0A6B4E; }
+.ai-btx { font-size: 13px; color: #0A6B4E; line-height: 1.6; }
+.result-card { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 14px; margin-bottom: 8px; cursor: pointer; position: relative; }
+.result-card:active { border-color: #1D9E75; background: #F5F5F5; }
+.result-card.best { border: 2px solid #1D9E75; background: #F2FAF6; }
+.result-badge { position: absolute; top: -8px; left: 14px; background: #1D9E75; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 10px; }
+.result-row { display: flex; align-items: center; gap: 12px; }
+.result-icon { width: 36px; height: 36px; border-radius: 10px; background: #E8F5F0; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.result-card.best .result-icon { background: #1D9E75; filter: grayscale(0); }
+.result-info { flex: 1; min-width: 0; }
+.result-title { font-size: 14px; font-weight: 600; color: #0D1B2A; margin-bottom: 3px; line-height: 1.3; }
+.result-sub { font-size: 12px; color: #5A6472; line-height: 1.4; }
+.result-chev svg { width: 14px; height: 14px; stroke: #9AA3AE; stroke-width: 2; fill: none; flex-shrink: 0; }
+.result-card.best .result-chev svg { stroke: #1D9E75; stroke-width: 2.5; }
+.back-btn { width: 100%; padding: 10px; border: 1px solid #E2E5EA; border-radius: 10px; background: #F5F5F5; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 13px; cursor: pointer; font-family: inherit; margin-top: 10px; }
+
+.sc { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.sf { font-size: 11px; color: #9AA3AE; margin-bottom: 6px; }
+.sx { font-size: 13px; color: #5A6472; line-height: 1.5; margin-bottom: 10px; font-style: italic; }
+
+/* VOICE */
+.voice-record-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1.5px dashed #E2E5EA; border-radius: 12px; background: #F5F5F5; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 13px; cursor: pointer; font-family: inherit; margin-top: 8px; }
+.voice-record-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; }
+.voice-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid #E2E5EA; border-radius: 10px; background: #FFFFFF; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 12px; cursor: pointer; font-family: inherit; margin-top: 6px; }
+.voice-upload-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+.recording-box { margin-top: 8px; background: #FDEBEB; border: 1px solid #E24B4A; border-radius: 12px; padding: 14px; }
+.recording-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #E24B4A; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.rec-label { font-size: 12px; font-weight: 600; color: #E24B4A; flex: 1; }
+.rec-time { font-size: 13px; font-weight: 600; color: #E24B4A; font-variant-numeric: tabular-nums; }
+.rec-waveform { display: flex; align-items: center; gap: 3px; height: 24px; margin-bottom: 10px; }
+.rec-bar { flex: 1; background: #E24B4A; border-radius: 2px; opacity: 0.6; }
+.rec-actions { display: flex; gap: 8px; }
+.rec-cancel { flex: 1; padding: 9px; border: 1px solid #E2E5EA; border-radius: 10px; background: #FFFFFF; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 12px; cursor: pointer; font-family: inherit; }
+.rec-stop { flex: 1; padding: 9px; background: #E24B4A; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.memo-card { margin-top: 8px; background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 12px; padding: 12px; }
+.memo-row { display: flex; align-items: center; gap: 10px; }
+.memo-play { width: 36px; height: 36px; border-radius: 50%; background: #1D9E75; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.memo-play svg { width: 12px; height: 12px; fill: #fff; stroke: none; margin-left: 2px; }
+.memo-wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 28px; }
+.memo-wave-bar { flex: 1; background: #9AA3AE; border-radius: 1px; opacity: 0.5; }
+.memo-duration { font-size: 11px; color: #9AA3AE; font-variant-numeric: tabular-nums; }
+.memo-remove { background: transparent; border: none; cursor: pointer; padding: 4px; color: #9AA3AE; }
+.memo-remove svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+.transcribing { margin-top: 8px; background: #E8F5F0; border: 1px solid #B8DDD3; border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 10px; }
+.transcribe-spinner { width: 16px; height: 16px; border: 2px solid #B8DDD3; border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.transcribe-text { font-size: 12px; color: #0A6B4E; font-weight: 500; }
+.transcript-box { margin-top: 8px; background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 12px; overflow: hidden; }
+.transcript-body { padding: 12px 14px; background: #FFFFFF; }
+.transcript-summary { font-size: 13px; color: #0D1B2A; line-height: 1.6; }
+.transcript-summary p { color: #0D1B2A; }
+.transcript-summary ul { margin-left: 18px; margin-top: 4px; }
+.transcript-summary li { margin-bottom: 3px; color: #0D1B2A; }
+.transcript-summary strong { color: #0D1B2A; font-weight: 600; }
+
+/* MEDIA */
+.media-btns { display: flex; gap: 8px; margin-bottom: 8px; margin-top: 6px; }
+.media-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px dashed #E2E5EA; border-radius: 10px; background: #F5F5F5; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 12px; cursor: pointer; font-family: inherit; }
+.media-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+.media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.media-thumb { aspect-ratio: 1; border-radius: 8px; background: #E8F5F0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.media-x { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgba(13,27,42,0.6); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+.media-x svg { width: 8px; height: 8px; stroke: #fff; stroke-width: 2.5; fill: none; }
+
+/* LOGS */
+.log-card { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.log-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 10px; }
+.log-asset { font-size: 14px; font-weight: 600; color: #0D1B2A; margin-bottom: 2px; }
+.log-date { font-size: 11px; color: #9AA3AE; }
+.log-action { font-size: 13px; color: #5A6472; margin-bottom: 8px; line-height: 1.5; }
+.log-meta { display: flex; gap: 10px; font-size: 11px; color: #9AA3AE; flex-wrap: wrap; }
+.log-meta-item { display: flex; align-items: center; gap: 4px; }
+.log-meta-item svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; }
+.log-form { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.form-title { font-size: 14px; font-weight: 600; color: #0D1B2A; margin-bottom: 12px; }
+.asset-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; margin-bottom: 4px; }
+.asset-chip { padding: 6px 12px; border-radius: 20px; font-size: 11px; cursor: pointer; border: 1px solid #E2E5EA; background: #FFFFFF; color: #5A6472; -webkit-text-fill-color: #5A6472; font-family: inherit; }
+.asset-chip.active { background: #1D9E75; color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; border-color: #1D9E75; }
+.prompt-example { font-size: 11px; color: #5A6472; font-style: italic; line-height: 1.5; margin-top: 6px; background: #E8F5F0; padding: 10px 12px; border-radius: 8px; border-left: 3px solid #1D9E75; }
+.prompt-example strong { color: #0D1B2A; font-style: normal; font-weight: 600; }
+
+/* MEMBERS */
+.mc { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 13px 15px; margin-bottom: 8px; }
+.mc-main { display: flex; align-items: center; gap: 10px; }
+.av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.av-o { background: #EEEDFE; color: #3C3489; }
+.av-a { background: #E8F5F0; color: #0A6B4E; }
+.av-op { background: #FAEEDA; color: #BA7517; }
+.mi { flex: 1; min-width: 0; }
+.mn { font-size: 13px; font-weight: 500; color: #0D1B2A; }
+.mm { font-size: 11px; color: #5A6472; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eb { padding: 5px 12px; border: 1px solid #E2E5EA; border-radius: 20px; background: #F5F5F5; color: #5A6472; -webkit-text-fill-color: #5A6472; font-size: 11px; cursor: pointer; font-family: inherit; margin-left: auto; flex-shrink: 0; }
+.ef { margin-top: 12px; padding-top: 12px; border-top: 1px solid #E2E5EA; display: none; }
+.fa { display: flex; gap: 8px; margin-top: 12px; }
+.af { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+
+/* MARKET */
+.mktc { background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+
+/* NAV BAR — with safe area inset for iPhone home indicator */
+.nav-bar { background: #FFFFFF; border-top: 1px solid #E2E5EA; display: flex; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); flex-shrink: 0; position: relative; z-index: 30; }
+.nb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border: none; background: transparent; padding: 4px; min-height: 48px; }
+.nb .nl { font-size: 10px; color: #9AA3AE; }
+.nb-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.nb-icon svg { width: 22px; height: 22px; stroke: #9AA3AE; stroke-width: 1.8; fill: none; }
+.nb.active .nl { color: #1D9E75; font-weight: 600; }
+.nb.active .nb-icon svg { stroke: #1D9E75; }
+.nb-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border: none; background: transparent; padding: 4px; min-height: 48px; }
+.nb-center .nl { font-size: 10px; color: #9AA3AE; }
+.nb-center .nb-ai-btn { width: 44px; height: 44px; border-radius: 50%; background: #F5F5F5; border: 1.5px solid #E2E5EA; display: flex; align-items: center; justify-content: center; margin-top: -14px; }
+.nb-center .nb-ai-btn svg { width: 20px; height: 20px; stroke: #9AA3AE; stroke-width: 1.8; fill: none; }
+.nb-center.active .nb-ai-btn { background: #1D9E75; border-color: #1D9E75; }
+.nb-center.active .nb-ai-btn svg { stroke: #fff; }
+.nb-center.active .nl { color: #1D9E75; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<div class="overlay" id="ov" onclick="closeDrawer()"></div>
+
+<div class="drawer" id="dr">
+  <div class="dh"><div class="dlogo">Yard<span>ona</span></div><div class="dsub">Property Maintenance · SOP Platform</div></div>
+  <div class="duser"><div class="dav">YO</div><div><div style="font-size:14px;font-weight:500;color:#0D1B2A">Owner</div><div style="font-size:11px;color:#5A6472;margin-top:2px">Full access · Can publish</div></div></div>
+  <div class="dnav">
+    <div class="dsl">Main</div>
+    <div class="di active" id="di-ai" onclick="navD('ai')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Ask AI</div>
+    <div class="di" id="di-sops" onclick="navD('sops')"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>All SOPs</div>
+    <div class="di" id="di-logs" onclick="navD('logs')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Service Logs</div>
+    <div class="dsl">Team</div>
+    <div class="di" id="di-members" onclick="navD('members')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team Members</div>
+    <div class="di" id="di-suggestions" onclick="navD('suggestions')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Suggestions</div>
+    <div class="dsl">Community</div>
+    <div class="di" id="di-market" onclick="navD('market')"><svg viewBox="0 0 24 24"><path d="M3 9l1-7h16l1 7"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 21h14M5 12v9M19 12v9"/></svg>Marketplace</div>
+  </div>
+  <div class="dfooter">Yardona SOP Platform v1.0</div>
+</div>
+
+<div class="topbar">
+  <div class="menu-btn" onclick="openDrawer()"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+  <div class="search-wrap" id="swrap">
+    <div class="search-bar-outer" id="sbOuter">
+      <input id="mainSearch" type="text" placeholder="Describe the issue or task..." oninput="onTypeSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();doMainSearch();}" onfocus="onFocusSearch()" autocomplete="off" spellcheck="false"/>
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <button class="search-go" id="searchGo" onclick="doMainSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+    </div>
+    <div class="search-drop" id="searchDrop"></div>
+  </div>
+  <div class="rpill">Owner</div>
+</div>
+
+<div class="content">
+
+  <!-- AI HOME -->
+  <div class="screen active" id="s-ai">
+    <div id="homeDefault">
+      <div class="ai-home">
+        <div class="ai-greeting"><span class="ai-star">✦</span><span class="ai-hello">Good to see you, Owner</span></div>
+        <div class="prompt-box">
+          <textarea id="promptInput" placeholder="What do you need help with?" rows="2" oninput="onPromptType()" onkeydown="onPromptKey(event)"></textarea>
+          <div class="prompt-actions">
+            <span class="prompt-hint">Searches your SOPs instantly</span>
+            <button class="send-btn" id="sendBtn" onclick="submitPrompt()" disabled><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          </div>
+        </div>
+        <div>
+          <div class="sugg-label">Common questions</div>
+          <div class="sugg-list">
+            <button class="sugg-chip" onclick="firePrompt('How do I start the backpack blower?')"><span class="sugg-chip-ico">💨</span><span>How do I start the backpack blower?</span></button>
+            <button class="sugg-chip" onclick="firePrompt('What is the yard gate code?')"><span class="sugg-chip-ico">🔐</span><span>What is the yard gate code?</span></button>
+            <button class="sugg-chip" onclick="firePrompt('Spring cleanup steps')"><span class="sugg-chip-ico">🌿</span><span>Spring cleanup steps</span></button>
+            <button class="sugg-chip" onclick="firePrompt('How do I fill the truck with gas?')"><span class="sugg-chip-ico">⛽</span><span>How do I fill the truck with gas?</span></button>
+            <button class="sugg-chip" onclick="firePrompt('How do I clock in on Jobber?')"><span class="sugg-chip-ico">📱</span><span>How do I clock in on Jobber?</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="homeAnswer" style="display:none" class="content-pad"></div>
+  </div>
+
+  <!-- SOPs -->
+  <div class="screen" id="s-sops">
+    <div class="content-pad">
+      <div class="ptitle">Standard Operating Procedures</div>
+      <div class="psub">Select an instruction set to begin operations.</div>
+      <div class="fchips"><button class="fc active" onclick="fSOPs('all',this)">All</button><button class="fc" onclick="fSOPs('ops',this)">Operations</button><button class="fc" onclick="fSOPs('admin',this)">Admin</button></div>
+      <div id="sopList"></div>
+    </div>
+  </div>
+
+  <!-- SERVICE LOGS -->
+  <div class="screen" id="s-logs">
+    <div class="content-pad">
+      <div class="sr"><div class="st">Service Logs</div><button class="btn-p" style="font-size:12px;padding:7px 13px" onclick="toggleLogForm()">+ New log</button></div>
+      <div class="psub" style="margin-bottom:16px">Track maintenance, repairs, and service history.</div>
+      <div class="fchips">
+        <button class="fc active" onclick="filterLogs('all',this)">All</button>
+        <button class="fc" onclick="filterLogs('equip',this)">Equipment</button>
+        <button class="fc" onclick="filterLogs('veh',this)">Vehicles</button>
+        <button class="fc" onclick="filterLogs('fac',this)">Facility</button>
+        <button class="fc" onclick="filterLogs('other',this)">Other</button>
+      </div>
+
+      <div class="log-form" id="logForm" style="display:none">
+        <div class="form-title">New service log</div>
+        <label class="fl">Asset category</label>
+        <div class="asset-chip-row">
+          <button class="asset-chip active" onclick="setCat(this)">Equipment</button>
+          <button class="asset-chip" onclick="setCat(this)">Vehicle</button>
+          <button class="asset-chip" onclick="setCat(this)">Facility</button>
+          <button class="asset-chip" onclick="setCat(this)">Other</button>
+        </div>
+        <label class="fl">Asset / item</label>
+        <input type="text" placeholder="e.g. Toro Timemaster #2, Silverado truck"/>
+        <label class="fl">Date of service</label>
+        <input type="date"/>
+        <label class="fl">What was done?</label>
+        <textarea rows="3" placeholder="Describe the work performed..."></textarea>
+        <div class="prompt-example">💡 <strong>Include:</strong> what exactly was done · how long it took · tools needed · materials used.<br>Example: "Replaced both pulleys on drive system. Took ~45 min. Used 10mm socket, torque wrench. Applied 2oz anti-seize."</div>
+        <div class="fr" style="margin-top:10px">
+          <div><label class="fl">Time spent</label><input type="text" placeholder="e.g. 45 min"/></div>
+          <div><label class="fl">Cost ($)</label><input type="text" placeholder="e.g. 42.50"/></div>
+        </div>
+        <label class="fl">Tools & materials used</label>
+        <input type="text" placeholder="e.g. 10mm socket, torque wrench, 2oz anti-seize"/>
+
+        <label class="fl">Or record a voice memo</label>
+        <div id="voiceIdleLog">
+          <button class="voice-record-btn" onclick="startRecLog()">
+            <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span>Tap to record — we'll transcribe it</span>
+          </button>
+        </div>
+        <div id="voiceRecordingLog" style="display:none">
+          <div class="recording-box">
+            <div class="recording-row"><div class="rec-dot"></div><div class="rec-label">Recording...</div><div class="rec-time" id="recTimeLog">0:00</div></div>
+            <div class="rec-waveform" id="recWaveLog"></div>
+            <div class="rec-actions"><button class="rec-cancel" onclick="cancelRecLog()">Cancel</button><button class="rec-stop" onclick="stopRecLog()">Stop &amp; transcribe</button></div>
+          </div>
+        </div>
+        <div id="voiceTranscribingLog" style="display:none">
+          <div class="transcribing"><div class="transcribe-spinner"></div><div class="transcribe-text">Transcribing and summarizing your log...</div></div>
+        </div>
+        <div id="voiceReadyLog" style="display:none">
+          <div class="memo-card"><div class="memo-row"><button class="memo-play"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></button><div class="memo-wave" id="readyWaveLog"></div><span class="memo-duration">1:12</span><button class="memo-remove" onclick="removeMemoLog()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div></div>
+          <div class="transcript-box"><div class="transcript-body"><div class="transcript-summary"><p style="font-weight:600;color:#0D1B2A;margin-bottom:6px">Auto-filled from voice memo:</p><ul><li><strong>What:</strong> Oil change on Silverado</li><li><strong>Time:</strong> ~30 minutes</li><li><strong>Materials:</strong> 5qt 5W-30 synthetic, new filter</li></ul></div></div></div>
+        </div>
+
+        <label class="fl">Photos or videos (optional)</label>
+        <div class="media-btns">
+          <button class="media-btn" onclick="addPhoto('log')"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Take photo</button>
+          <button class="media-btn" onclick="addVideo('log')"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Record video</button>
+        </div>
+        <button class="voice-upload-btn" onclick="addPhoto('log')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload from library</button>
+        <div class="media-grid" id="mediaGridLog" style="display:none"></div>
+
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn-p" style="flex:1;padding:11px" onclick="saveLog()">Save log</button><button class="btn-o" onclick="toggleLogForm()">Cancel</button></div>
+      </div>
+
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <!-- SUGGESTIONS -->
+  <div class="screen" id="s-suggestions">
+    <div class="content-pad">
+      <div class="sr"><div class="st">Suggestions</div></div>
+      <div id="suggList"></div>
+      <div style="border-top:1px solid #E2E5EA;padding-top:16px;margin-top:4px">
+        <div class="st" style="font-size:16px;margin-bottom:12px">Submit a suggestion</div>
+        <label class="fl">Which SOP does this relate to?</label>
+        <input type="text" id="suggSopInput" placeholder="e.g. Lawn Mowing, General Ops..."/>
+        <label class="fl">Your suggestion</label>
+        <textarea id="suggTextInput" rows="3" placeholder="Type your suggestion here..."></textarea>
+        <label class="fl">Or send a voice memo</label>
+        <button class="voice-record-btn"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Tap to record a voice memo</span></button>
+        <label class="fl">Photos or videos (optional)</label>
+        <div class="media-btns">
+          <button class="media-btn" onclick="addPhoto('sugg')"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Take photo</button>
+          <button class="media-btn" onclick="addVideo('sugg')"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Record video</button>
+        </div>
+        <div class="media-grid" id="mediaGridSugg" style="display:none"></div>
+        <button class="btn-p" style="margin-top:14px;width:100%;padding:11px" onclick="submitSuggestion()">Submit suggestion</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="screen" id="s-members">
+    <div class="content-pad">
+      <div class="sr"><div class="st">Team Members</div><button class="btn-p" style="font-size:12px;padding:7px 13px" onclick="toggleAddForm()">+ Add</button></div>
+      <div id="addForm" style="display:none" class="af">
+        <div class="form-title">New team member</div>
+        <div class="fr"><div><label class="fl">First name</label><input type="text" id="nf" placeholder="James"/></div><div><label class="fl">Last name</label><input type="text" id="nl" placeholder="Davidson"/></div></div>
+        <label class="fl">Email</label><input type="email" id="ne" placeholder="james@yardona.ca"/>
+        <label class="fl">Cell phone</label><input type="tel" id="np" placeholder="(204) 555-0100"/>
+        <label class="fl">Permission level</label>
+        <select id="nr"><option value="ops">Operations — Field access only</option><option value="admin">Admin — Office + field</option><option value="owner">Owner — Full access</option></select>
+        <div class="fa"><button class="btn-p" style="flex:1;padding:10px" onclick="addMember()">Add member</button><button class="btn-o" onclick="toggleAddForm()">Cancel</button></div>
+      </div>
+      <div id="mlist"></div>
+    </div>
+  </div>
+
+  <!-- MARKET -->
+  <div class="screen" id="s-market">
+    <div class="content-pad">
+      <div class="sr"><div class="st">Marketplace</div></div>
+      <div class="fchips"><button class="fc active">All</button><button class="fc">Lawn Care</button><button class="fc">Snow</button><button class="fc">Safety</button><button class="fc">Free</button></div>
+      <div class="mktc"><div style="display:flex;justify-content:space-between"><div style="font-size:14px;font-weight:500;color:#0D1B2A">Spring Startup Bundle (12 SOPs)</div><div style="font-size:11px;color:#D4900A">★★★★★</div></div><div style="font-size:11px;color:#9AA3AE;margin:2px 0 8px">GreenPro Services · Calgary AB</div><div style="font-size:12px;color:#5A6472;margin-bottom:10px">Full spring season SOPs from fertilization to aeration.</div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;font-weight:600;color:#1D9E75">$49</div><button class="btn-p" style="font-size:12px;padding:7px 14px">Import</button></div></div>
+      <div class="mktc"><div style="display:flex;justify-content:space-between"><div style="font-size:14px;font-weight:500;color:#0D1B2A">Snow Removal Excellence Pack</div><div style="font-size:11px;color:#D4900A">★★★★☆</div></div><div style="font-size:11px;color:#9AA3AE;margin:2px 0 8px">Arctic Lawn Co. · Edmonton AB</div><div style="font-size:12px;color:#5A6472;margin-bottom:10px">Callback prevention, windrow clearing, ice management.</div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;font-weight:600;color:#1D9E75">Free</div><button class="btn-p" style="font-size:12px;padding:7px 14px">Import</button></div></div>
+      <div style="border-top:1px solid #E2E5EA;padding-top:16px;margin-top:6px"><div class="st" style="font-size:16px;margin-bottom:6px">Share your SOPs</div><div style="font-size:12px;color:#5A6472;margin-bottom:12px">Publish your Yardona SOPs to help other lawn care companies and earn revenue.</div><button class="btn-o" style="width:100%;padding:11px">Submit SOPs to marketplace</button></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nb" id="nb-sops" onclick="tab('sops')"><div class="nb-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div><div class="nl">SOPs</div></button>
+  <button class="nb" id="nb-members" onclick="tab('members')"><div class="nb-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="nl">Team</div></button>
+  <button class="nb-center active" id="nb-ai" onclick="tab('ai')"><div class="nb-ai-btn"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round" stroke-width="2.5"/></svg></div><div class="nl">Ask AI</div></button>
+  <button class="nb" id="nb-suggestions" onclick="tab('suggestions')"><div class="nb-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round" stroke-width="2.5"/></svg></div><div class="nl">Suggest</div></button>
+  <button class="nb" id="nb-logs" onclick="tab('logs')"><div class="nb-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="nl">Logs</div></button>
+</div>
+
+</div>
+
+<script src="sops.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
